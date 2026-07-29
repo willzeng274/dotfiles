@@ -1,5 +1,7 @@
 #!/bin/bash
 
+source "$CONFIG_DIR/plugins/aerospace_helpers.sh"
+
 sketchybar --add item aerospace_mode left \
   --subscribe aerospace_mode aerospace_mode_change \
   --set aerospace_mode icon="" \
@@ -14,7 +16,17 @@ sketchybar --add event aerospace_monitor_change
 
 # Create workspace items — default to drawing=off to avoid flash on reload.
 # The controller script will show the correct ones immediately after.
-aerospace list-workspaces --all --format "%{workspace}%{tab}%{monitor-appkit-nsscreen-screens-id}" | while IFS=$'\t' read -r sid monitor_appkit_id; do
+workspace_data=""
+for _attempt in 1 2 3; do
+  workspace_data="$(aerospace_query list-workspaces --all \
+    --format "%{workspace}%{tab}%{monitor-appkit-nsscreen-screens-id}" 2>/dev/null)" && \
+    [[ -n "$workspace_data" ]] && break
+  sleep 0.2
+done
+
+while IFS=$'\t' read -r sid monitor_appkit_id; do
+  [[ -n "$sid" ]] || continue
+
   if [[ -z "$monitor_appkit_id" || "$monitor_appkit_id" == "0" ]]; then
     monitor_display_id="1"
   else
@@ -41,7 +53,7 @@ aerospace list-workspaces --all --format "%{workspace}%{tab}%{monitor-appkit-nss
     label.drawing=on \
     click_script="aerospace workspace \"$sid\"" \
     script="$CONFIG_DIR/plugins/aerospace_hover.sh"
-done
+done <<< "$workspace_data"
 
 # Single controller: handles all heavy events in one batched call
 sketchybar --add item aerospace_controller left \

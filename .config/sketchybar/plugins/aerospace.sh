@@ -5,55 +5,132 @@
 # in one batched sketchybar IPC call.
 
 source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/plugins/aerospace_helpers.sh"
 
 CACHE_DIR="/tmp/sketchybar-aerospace"
 mkdir -p "$CACHE_DIR"
 
-# --- 2 aerospace calls total ---
+# SketchyBar can dispatch several subscribed events at once. Only one controller
+# may query AeroSpace; overlapping invocations can otherwise pile up indefinitely.
+CONTROLLER_LOCK_DIR="$CACHE_DIR/controller.lock"
 
-# Call 1: all workspace metadata in one shot
-declare -A WS_VISIBLE WS_FOCUSED WS_MONITOR
+acquire_controller_lock() {
+    if mkdir "$CONTROLLER_LOCK_DIR" 2>/dev/null; then
+        printf '%s\n' "$$" > "$CONTROLLER_LOCK_DIR/pid"
+        return 0
+    fi
+
+    local owner_pid=""
+    if [[ -r "$CONTROLLER_LOCK_DIR/pid" ]]; then
+        read -r owner_pid < "$CONTROLLER_LOCK_DIR/pid"
+    fi
+
+    if [[ "$owner_pid" =~ ^[0-9]+$ ]] && kill -0 "$owner_pid" 2>/dev/null; then
+        return 1
+    fi
+
+    # Recover a lock left behind by a force-killed controller.
+    rm -f "$CONTROLLER_LOCK_DIR/pid"
+    rmdir "$CONTROLLER_LOCK_DIR" 2>/dev/null || return 1
+    mkdir "$CONTROLLER_LOCK_DIR" 2>/dev/null || return 1
+    printf '%s\n' "$$" > "$CONTROLLER_LOCK_DIR/pid"
+}
+
+release_controller_lock() {
+    rm -f "$CACHE_DIR/workspaces.$$" "$CACHE_DIR/windows.$$"
+    rm -f "$CONTROLLER_LOCK_DIR/pid"
+    rmdir "$CONTROLLER_LOCK_DIR" 2>/dev/null || true
+}
+
+acquire_controller_lock || exit 0
+trap release_controller_lock EXIT
+trap 'exit 130' HUP INT TERM
+
+# Fetch complete snapshots before changing SketchyBar. A timeout or IPC error
+# leaves the current bar state intact and the next event can retry.
+workspace_data=""
+window_data=""
+aerospace_query list-workspaces --all \
+    --format "%{workspace}%{tab}%{workspace-is-visible}%{tab}%{workspace-is-focused}%{tab}%{monitor-appkit-nsscreen-screens-id}" \
+    > "$CACHE_DIR/workspaces.$$" 2>/dev/null || exit 0
+workspace_data="$(< "$CACHE_DIR/workspaces.$$")"
+rm -f "$CACHE_DIR/workspaces.$$"
+[[ -n "$workspace_data" ]] || exit 0
+
+aerospace_query list-windows --all \
+    --format "%{workspace}%{tab}%{app-name}" \
+    > "$CACHE_DIR/windows.$$" 2>/dev/null || exit 0
+window_data="$(< "$CACHE_DIR/windows.$$")"
+rm -f "$CACHE_DIR/windows.$$"
+
+# Store workspace state in parallel indexed arrays. macOS ships Bash 3.2,
+# which does not support associative arrays.
+WS_IDS=()
+WS_VISIBLE=()
+WS_FOCUSED=()
+WS_MONITOR=()
+WS_ICONS=()
 focused_ws=""
+focused_monitor=""
+workspace_count=0
 while IFS=$'\t' read -r ws visible focused mid; do
-    WS_VISIBLE["$ws"]="$visible"
-    WS_FOCUSED["$ws"]="$focused"
-    WS_MONITOR["$ws"]="$mid"
-    [[ "$focused" == "true" ]] && focused_ws="$ws"
-done < <(aerospace list-workspaces --all --format "%{workspace}%{tab}%{workspace-is-visible}%{tab}%{workspace-is-focused}%{tab}%{monitor-appkit-nsscreen-screens-id}" 2>/dev/null)
+    [[ -n "$ws" ]] || continue
+
+    WS_IDS[$workspace_count]="$ws"
+    WS_VISIBLE[$workspace_count]="$visible"
+    WS_FOCUSED[$workspace_count]="$focused"
+    WS_MONITOR[$workspace_count]="$mid"
+    WS_ICONS[$workspace_count]=""
+
+    if [[ "$focused" == "true" ]]; then
+        focused_ws="$ws"
+        focused_monitor="$mid"
+    fi
+    workspace_count=$((workspace_count + 1))
+done <<< "$workspace_data"
 
 # Write state for hover script (no subshells)
 printf '%s\n' "$focused_ws" > "$CACHE_DIR/focused"
 : > "$CACHE_DIR/visible"
-for ws in "${!WS_VISIBLE[@]}"; do
-    [[ "${WS_VISIBLE[$ws]}" == "true" ]] && printf '%s\n' "$ws"
+for ((i = 0; i < workspace_count; i++)); do
+    [[ "${WS_VISIBLE[$i]}" == "true" ]] && printf '%s\n' "${WS_IDS[$i]}"
 done > "$CACHE_DIR/visible"
 
-# Call 2: app icons per workspace
-declare -A WS_ICONS
+# Attach each app icon to its workspace.
 while IFS=$'\t' read -r ws app_name; do
     icon=$("$CONFIG_DIR/plugins/icon_map_fn.sh" "$app_name")
-    [[ -n "$icon" ]] && WS_ICONS["$ws"]+="${icon}  "
-done < <(aerospace list-windows --all --format "%{workspace}%{tab}%{app-name}" 2>/dev/null)
+    [[ -n "$icon" ]] || continue
+
+    for ((i = 0; i < workspace_count; i++)); do
+        if [[ "${WS_IDS[$i]}" == "$ws" ]]; then
+            WS_ICONS[$i]="${WS_ICONS[$i]}${icon}  "
+            break
+        fi
+    done
+done <<< "$window_data"
 
 # --- Build one batched sketchybar command ---
 
-focused_monitor="${WS_MONITOR[$focused_ws]}"
 focused_display="${focused_monitor:-1}"
 
 args=()
 focused_item=""
 
-for sid in "${!WS_VISIBLE[@]}"; do
-    icons="${WS_ICONS[$sid]}"
+for ((i = 0; i < workspace_count; i++)); do
+    sid="${WS_IDS[$i]}"
+    visible="${WS_VISIBLE[$i]}"
+    focused="${WS_FOCUSED[$i]}"
+    monitor="${WS_MONITOR[$i]}"
+    icons="${WS_ICONS[$i]}"
     icons="${icons%  }"
-    display="${WS_MONITOR[$sid]:-1}"
+    display="${monitor:-1}"
 
     # Update display assignment only on monitor change
     if [[ "$SENDER" == "aerospace_monitor_change" || "$SENDER" == "display_change" ]]; then
         args+=(--set "space.$sid" display="$display")
     fi
 
-    if [[ "${WS_FOCUSED[$sid]}" == "true" ]]; then
+    if [[ "$focused" == "true" ]]; then
         args+=(--set "space.$sid"
             drawing=on
             label="$icons"
@@ -63,9 +140,9 @@ for sid in "${!WS_VISIBLE[@]}"; do
             background.color="$ACCENT_COLOR"
         )
         focused_item="space.$sid"
-    elif [[ "${WS_MONITOR[$sid]}" != "$focused_monitor" ]]; then
+    elif [[ "$monitor" != "$focused_monitor" ]]; then
         # Unfocused monitor: muted with same visual hierarchy
-        if [[ "${WS_VISIBLE[$sid]}" == "true" ]]; then
+        if [[ "$visible" == "true" ]]; then
             # Active workspace on unfocused monitor: gray bg
             args+=(--set "space.$sid"
                 drawing=on
