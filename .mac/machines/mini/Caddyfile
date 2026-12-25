@@ -1,6 +1,5 @@
-# Everything at https://mini.wzeng.dev lands here. Nothing on the mini is public
-# unless it has a route below. To add one, copy the example, pick a path and a local
-# port, then run: caddy reload --config ~/.mac/machines/mini/Caddyfile
+# Everything at https://cloud.wzeng.dev lands here. Nothing on the mini is public
+# unless it has a route below. After a change, run: mac up tunnel
 {
 	admin 127.0.0.1:8781
 	auto_https off
@@ -18,10 +17,17 @@ http://:8780 {
 		reverse_proxy 127.0.0.1:8094
 	}
 
-	# Example: https://mini.wzeng.dev/app/... -> http://127.0.0.1:3000/...
-	# handle_path /app/* {
-	# 	reverse_proxy 127.0.0.1:3000
-	# }
+	# Anything I want to put online for a while.
+	handle_path /tunnel/* {
+		# Example: https://cloud.wzeng.dev/tunnel/app/... -> http://127.0.0.1:3000/...
+		# handle_path /app/* {
+		# 	reverse_proxy 127.0.0.1:3000
+		# }
+
+		handle {
+			respond "nothing here" 404
+		}
+	}
 
 	handle {
 		respond "not found" 404

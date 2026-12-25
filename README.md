@@ -81,7 +81,7 @@ Click Allow on each. macOS asks once per Mac.
 
 | Pop-up | From |
 | --- | --- |
-| Control "System Events" | The `settings` and `login` steps |
+| Control "System Events" | The `login` step |
 | Accessibility | AeroSpace, borders, Homerow, Raycast, Shottr, Clop, Control |
 | Screen Recording | AeroSpace, Shottr, Rex, Control |
 | Downloaded from the internet | First start of a new app |
@@ -97,8 +97,8 @@ One Cloudflare tunnel serves all of these. Routes are in [cloudflared.yml](.mac/
 | URL | What it is |
 | --- | --- |
 | https://ai.wzeng.dev | AI gateway, the study app is under `/app/` |
-| https://mini.wzeng.dev | Files shared by the discord agent, and anything added to the [Caddyfile](.mac/machines/mini/Caddyfile) |
-| https://tunnel.wzeng.dev | Same as mini.wzeng.dev |
+| https://cloud.wzeng.dev/d/ | Files shared by the discord agent |
+| https://cloud.wzeng.dev/tunnel/ | Anything I want to put online for a while, see the [Caddyfile](.mac/machines/mini/Caddyfile) |
 
 The discord agent runs there too. It only connects out, so it has no URL of its own.
 

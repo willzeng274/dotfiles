@@ -29,4 +29,4 @@ def down(mac):
 
 def check(mac):
     expect("proxy answers", website_answers("http://127.0.0.1:8780/health"))
-    expect("https://mini.wzeng.dev answers", website_answers("https://mini.wzeng.dev/health", 10))
+    expect("https://cloud.wzeng.dev answers", website_answers("https://cloud.wzeng.dev/health", 10))
