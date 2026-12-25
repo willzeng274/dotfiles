@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True
 import helpers
 import versions
 from macs import MACS
-from steps import power, homebrew, packages, configs, settings, builds, services, tunnel, autocomplete, login, permissions
+from steps import power, homebrew, packages, configs, settings, builds, services, tunnel, autocomplete, login, permissions, spotlight
 
 STEPS = {
     "power": power,
@@ -34,6 +34,7 @@ STEPS = {
     "autocomplete": autocomplete,
     "login": login,
     "permissions": permissions,
+    "spotlight": spotlight,
 }
 
 
