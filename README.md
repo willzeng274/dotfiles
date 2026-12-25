@@ -81,7 +81,7 @@ Click Allow on each. macOS asks once per Mac.
 
 | Pop-up | From |
 | --- | --- |
-| Control "System Events" | The `settings` and `login` steps |
+| Control "System Events" | The `login` step |
 | Accessibility | AeroSpace, borders, Homerow, Raycast, Shottr, Clop, Control |
 | Screen Recording | AeroSpace, Shottr, Rex, Control |
 | Downloaded from the internet | First start of a new app |

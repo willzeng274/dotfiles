@@ -1,9 +1,11 @@
 """macOS settings, listed in settings.py"""
 import json
+import os
 import plistlib
 import subprocess
 
-from helpers import STATE, by_hand, expect, run, system_events, works
+import screen
+from helpers import STATE, by_hand, expect, run, works
 from settings import SETTINGS, SETTINGS_THIS_MAC
 
 BEFORE = STATE / "settings-before.json"      # values from before the first `up`
@@ -53,6 +55,8 @@ def check(mac):
         now = read(where, options).get(name)
         expect(f"{where} {name}" + ("" if same(now, value) else f" is {now}, should be {value}"), same(now, value))
     expect("Reduce Motion", same(read(ACCESSIBILITY, []).get("reduceMotion"), True))
+    expect("menu bar is really hidden, so the bar touches the top", screen.menu_bar_hides())
+    expect("dark mode is really on", screen.is_dark())
     remind()
 
 
@@ -104,14 +108,11 @@ def set_shortcuts():
 def show_now():
     """Make the new settings visible without logging out."""
     works("/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings", "-u")
-    dark = system_events("tell appearance preferences to set dark mode to true")
-    if dark is None:
-        by_hand("log out and in, so dark mode and the hidden menu bar show up")
-    else:
-        # Off and on again, otherwise the bar sits too low.
-        system_events("tell dock preferences to set autohide menu bar to false")
-        system_events("tell dock preferences to set autohide menu bar to true")
+    screen.go_dark()
+    screen.hide_menu_bar()
     restart_dock_and_finder()
+    # The bar only looks for the menu bar when it starts.
+    works("launchctl", "kickstart", "-k", f"gui/{os.getuid()}/sh.brew.sketchybar")
 
 
 def restart_dock_and_finder():
