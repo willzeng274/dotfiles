@@ -6,6 +6,7 @@ import ApplicationServices
 let usage = """
 ui list <app>                     what is on screen in that app, with positions
 ui press <app> <text> [n]         press the button, switch or row with that text
+ui set <app> <field> <text>       fill in a text field without using the keyboard
 ui click <x> <y>                  click at a point
 ui drag <x1> <y1> <x2> <y2>       drag from one point to another
 ui scroll <x> <y> <lines>         scroll at a point, negative goes down
@@ -125,6 +126,12 @@ case "press" where arguments.count >= 3:
         click(CGPoint(x: target.frame.midX, y: target.frame.midY))
     }
     print("pressed \(target.role.dropFirst(2)) [\(target.label)] \(target.value)")
+case "set" where arguments.count == 4:
+    guard let target = windows(of: arguments[1]).first(where: { $0.role.hasPrefix("AXText") && $0.label.contains(arguments[2]) })
+    else { fail("no text field called \(arguments[2])") }
+    AXUIElementSetAttributeValue(target.element, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+    let result = AXUIElementSetAttributeValue(target.element, kAXValueAttribute as CFString, arguments[3] as CFString)
+    guard result == .success else { fail("could not fill in \(arguments[2])") }
 case "click" where numbers.count == 2: click(CGPoint(x: numbers[0], y: numbers[1]))
 case "drag" where numbers.count == 4: drag(CGPoint(x: numbers[0], y: numbers[1]), CGPoint(x: numbers[2], y: numbers[3]))
 case "scroll" where numbers.count == 3:
