@@ -136,5 +136,4 @@ def restart_dock_and_finder():
 
 
 def remind():
-    by_hand("System Settings > Menu Bar > Show menu bar background, off then on")
     by_hand("System Settings > Keyboard > Input Sources, add Pinyin")

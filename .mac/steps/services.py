@@ -9,7 +9,7 @@ def up(mac):
     # Homebrew's borders would draw a second border around every window.
     works("brew", "services", "stop", "borders")
     run("brew", "services", "start", "sketchybar")
-    start_agent(BORDERS, [app("AeroSpaceBorders") / "Contents/MacOS/borders"])
+    start_agent(BORDERS, [app("borders") / "Contents/MacOS/borders"])
 
 
 def down(mac):

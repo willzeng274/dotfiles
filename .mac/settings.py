@@ -73,6 +73,7 @@ SETTINGS = [
 
     # Menu bar items
     ("com.apple.menuextra.clock", "ShowSeconds", True),
+    ("com.apple.controlcenter", "AutoHideMenuBarOption", 0),  # macOS 27: always hide the menu bar
     ("com.apple.TextInputMenu", "visible", True),
     ("com.apple.Siri", "StatusMenuVisible", False),
 ]
