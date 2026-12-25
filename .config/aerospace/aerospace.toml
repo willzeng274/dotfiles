@@ -83,7 +83,8 @@ inner.horizontal = 12
 inner.vertical =   12
 outer.left =       10 
 outer.bottom =     10
-outer.top =        [{ monitor.main = 10 }, { monitor.secondary = 42 }, 10]
+# The built-in display has the notch, which already leaves room for the bar. Others do not.
+outer.top =        [{ monitor.'^built-in' = 10 }, 42]
 outer.right =      10
 
 # 'main' binding mode declaration
@@ -267,6 +268,10 @@ alt-shift-l = ['join-with right', 'mode main', 'exec-and-forget sketchybar --tri
 8 = ['secondary']
 9 = ['secondary']
 0 = ['secondary']
+
+[[on-window-detected]]
+if.app-id = 'local.grant-permissions'
+run = 'layout floating'
 
 [[on-window-detected]]
 run = 'exec-and-forget sketchybar --trigger aerospace_window_change'
