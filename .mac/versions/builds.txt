@@ -1,4 +1,4 @@
 # name version commit sha256, written by publish-build
 AeroSpace 0.23.0-Beta ff5f44c7 0065d31e5caaa6618eb20d7d8d9460cdbb97b0a79edeab501b25d03ae71251ec
-AeroSpaceBorders 1.9.0 6cd7463 8d3358a09af1f1c319b3f61be6fd3c6edf2f40aaed174603815a48e41905acd8
 Control 1.0.0-79a4a32 79a4a32 1813f64dd2ec16e1716ed0564d86daffcf3107dba4e4b62fc060af88540b3063
+borders 1.9.0-icon 6cd7463 577da9401fc276f255b8379dd62e9b94fc5617206e0ec499c8a4f0ad4bf380d6

@@ -60,8 +60,6 @@ def pinned(mac):
 
 
 def app(name):
-    if name == "AeroSpaceBorders":
-        return HOME / ".local/opt/jankyborders-aerospace/AeroSpaceBorders.app"
     return Path(f"/Applications/{name}.app")
 
 
@@ -103,5 +101,5 @@ def quit_app(name):
 
 
 def open_app(name):
-    if name != "AeroSpaceBorders":  # the services step starts borders
+    if name != "borders":  # the services step starts it
         run("open", app(name))
