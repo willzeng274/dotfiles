@@ -12,6 +12,6 @@ cask "tailscale-app"
 cask "1password"
 cask "1password-cli"
 
-# AI gateway and Storyroom
+# AI gateway
 brew "ffmpeg"
 brew "python"
