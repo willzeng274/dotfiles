@@ -90,6 +90,19 @@ Click Allow on each. macOS asks once per Mac.
 
 "Can run in the background" is only a notice.
 
+## What runs on the mini
+
+One Cloudflare tunnel serves all of these. Routes are in [cloudflared.yml](.mac/machines/mini/cloudflared.yml).
+
+| URL | What it is |
+| --- | --- |
+| https://ai.wzeng.dev | AI gateway, the study app is under `/app/` |
+| https://storyroom.wzeng.dev | Storyroom |
+| https://mini.wzeng.dev | Files shared by the discord agent, and anything added to the [Caddyfile](.mac/machines/mini/Caddyfile) |
+| https://tunnel.wzeng.dev | Same as mini.wzeng.dev |
+
+The discord agent runs there too. It only connects out, so it has no URL of its own.
+
 ## Keeping the Macs in sync
 
 - Configs are the same on every Mac. `git pull` in `~` updates them, `git status` shows local edits.
