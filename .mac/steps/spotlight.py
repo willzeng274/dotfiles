@@ -42,6 +42,7 @@ def write(config, excluded):
     time.sleep(10)
     if set(read()["Exclusions"]) != excluded:
         raise SystemExit("Spotlight put its old list back, run this step again")
+    run("sudo", "mdutil", "-E", "/System/Volumes/Data")  # otherwise old entries stay searchable
 
 
 def up(mac):
