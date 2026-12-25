@@ -53,6 +53,7 @@ Each one is a file in [.mac/steps](.mac/steps) with `up`, `down` and `check`.
 | `autocomplete` | [zsh-ai-autosuggestions](https://github.com/willzeng274/zsh-ai-autosuggestions) with a local 2.2 GB model | Stops it, keeps the model |
 | `login` | Apps that open at login | Removes them |
 | `permissions` | Builds Grant Permissions.app, where every missing app can be dragged into System Settings, and `ui`, which clicks and types on a Mac over SSH | Removes both |
+| `spotlight` | Keeps AI folders out of Spotlight, mini only | Lets Spotlight index them again |
 
 Old values are kept in `~/.local/state/mac-setup`.
 
