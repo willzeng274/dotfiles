@@ -1608,6 +1608,9 @@ function __icon_map() {
    "Resilio Sync")
         icon_result=":resilio_sync:"
         ;;
+   "Control")
+        icon_result=":control:"
+        ;;
    "Rex" | "Rex Beta" | "Rex Server")
         icon_result=":rex:"
         ;;

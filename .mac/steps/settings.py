@@ -1,15 +1,16 @@
 """macOS settings, listed in settings.py"""
 import json
-import os
 import plistlib
 import subprocess
+from pathlib import Path
 
 import screen
-from helpers import STATE, by_hand, expect, run, works
-from settings import SETTINGS, SETTINGS_THIS_MAC
+from helpers import STATE, by_hand, expect, restart_bar, run, works
+from settings import DOCK_APPS, SETTINGS, SETTINGS_THIS_MAC
 
 BEFORE = STATE / "settings-before.json"      # values from before the first `up`
 SHORTCUTS_BEFORE = STATE / "shortcuts-before.plist"
+DOCK_BEFORE = STATE / "dock-before.plist"
 SHORTCUTS = "com.apple.symbolichotkeys"
 ACCESSIBILITY = "com.apple.universalaccess"
 
@@ -28,6 +29,7 @@ def up(mac):
     BEFORE.write_text(json.dumps(before, indent=1, default=str))
 
     set_shortcuts()
+    set_dock_apps()
     if not works("defaults", "write", ACCESSIBILITY, "reduceMotion", "-bool", "true"):
         by_hand("System Settings > Accessibility > Motion > Reduce Motion on")
     show_now()
@@ -47,6 +49,9 @@ def down(mac):
     if SHORTCUTS_BEFORE.exists():
         run("defaults", "import", SHORTCUTS, SHORTCUTS_BEFORE)
         SHORTCUTS_BEFORE.unlink()
+    if DOCK_BEFORE.exists():
+        run("defaults", "import", "com.apple.dock", DOCK_BEFORE)
+        DOCK_BEFORE.unlink()
     restart_dock_and_finder()
 
 
@@ -105,6 +110,17 @@ def set_shortcuts():
     run("defaults", "import", SHORTCUTS, "-", input=plistlib.dumps(everything))
 
 
+def set_dock_apps():
+    if not DOCK_BEFORE.exists():
+        run("defaults", "export", "com.apple.dock", DOCK_BEFORE)
+    dock = read("com.apple.dock", [])
+    dock["persistent-apps"] = [
+        {"tile-type": "file-tile", "tile-data": {"file-data": {"_CFURLString": f"file://{app}/", "_CFURLStringType": 15}}}
+        for app in DOCK_APPS if Path(app).exists()
+    ]
+    run("defaults", "import", "com.apple.dock", "-", input=plistlib.dumps(dock))
+
+
 def show_now():
     """Make the new settings visible without logging out."""
     works("/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings", "-u")
@@ -112,7 +128,7 @@ def show_now():
     screen.hide_menu_bar()
     restart_dock_and_finder()
     # The bar only looks for the menu bar when it starts.
-    works("launchctl", "kickstart", "-k", f"gui/{os.getuid()}/sh.brew.sketchybar")
+    restart_bar()
 
 
 def restart_dock_and_finder():
