@@ -97,7 +97,6 @@ One Cloudflare tunnel serves all of these. Routes are in [cloudflared.yml](.mac/
 | URL | What it is |
 | --- | --- |
 | https://ai.wzeng.dev | AI gateway, the study app is under `/app/` |
-| https://storyroom.wzeng.dev | Storyroom |
 | https://mini.wzeng.dev | Files shared by the discord agent, and anything added to the [Caddyfile](.mac/machines/mini/Caddyfile) |
 | https://tunnel.wzeng.dev | Same as mini.wzeng.dev |
 

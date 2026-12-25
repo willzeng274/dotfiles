@@ -6,8 +6,6 @@ ingress:
     service: http://127.0.0.1:8780
   - hostname: tunnel.wzeng.dev
     service: http://127.0.0.1:8780
-  - hostname: storyroom.wzeng.dev
-    service: http://127.0.0.1:45764
   - hostname: ai.wzeng.dev
     path: ^/app/
     service: http://127.0.0.1:8765
