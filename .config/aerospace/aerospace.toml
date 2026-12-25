@@ -1,6 +1,11 @@
 # Place a copy of this config to ~/.aerospace.toml
 # After that, you can edit ~/.aerospace.toml to your liking
 
+# Opt in to the current config format. From version 2 on, AeroSpace no longer guesses
+# which workspaces to keep alive from the key bindings. They are listed explicitly.
+config-version = 2
+persistent-workspaces = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'I', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
+
 # You can use it to add commands that run after login to macOS user session.
 # 'start-at-login' needs to be 'true' for 'after-login-command' to work
 # Available commands: https://nikitabobko.github.io/AeroSpace/commands
@@ -48,6 +53,10 @@ default-root-container-orientation = 'auto'
 # Fallback value (if you omit the key): on-focused-monitor-changed = []
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 on-focus-changed = 'move-mouse window-lazy-center'
+
+# Refresh the SketchyBar workspace icons after a window closes.
+# Needs the AeroSpace fork build 9995d975 or newer. Older builds reject this key.
+on-window-closed = 'exec-and-forget sketchybar --trigger aerospace_window_change'
 
 # Hover over a window to focus it (new feature from PR #1993)
 # focus-follows-mouse = true
@@ -126,6 +135,8 @@ alt-shift-j = 'move down'
 alt-shift-k = 'move up'
 alt-shift-l = 'move right'
 
+lalt-shift-t = 'always-on-top'
+
 # See: https://nikitabobko.github.io/AeroSpace/commands#resize
 alt-shift-minus = 'resize smart -50'
 alt-shift-equal = 'resize smart +50'
@@ -199,7 +210,7 @@ alt-shift-p = ['move-node-to-workspace P', 'exec-and-forget sketchybar --trigger
 alt-shift-q = ['move-node-to-workspace Q', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
 alt-shift-r = ['move-node-to-workspace R', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
 alt-shift-s = ['move-node-to-workspace S', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
-alt-shift-t = ['move-node-to-workspace T', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
+ralt-shift-t = ['move-node-to-workspace T', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
 alt-shift-u = ['move-node-to-workspace U', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
 alt-shift-v = ['move-node-to-workspace V', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
 alt-shift-w = ['move-node-to-workspace W', 'exec-and-forget sketchybar --trigger aerospace_workspace_change']
