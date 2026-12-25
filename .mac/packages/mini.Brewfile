@@ -15,3 +15,6 @@ cask "1password-cli"
 # AI gateway
 brew "ffmpeg"
 brew "python"
+brew "pnpm"
+brew "tmux"
+brew "uv"
