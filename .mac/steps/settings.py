@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 import screen
-from helpers import STATE, by_hand, expect, restart_bar, run, works
+from helpers import STATE, by_hand, expect, output, restart_bar, run, works
 from settings import DOCK_APPS, SETTINGS, SETTINGS_THIS_MAC
 
 BEFORE = STATE / "settings-before.json"      # values from before the first `up`
@@ -136,4 +136,5 @@ def restart_dock_and_finder():
 
 
 def remind():
-    by_hand("System Settings > Keyboard > Input Sources, add Pinyin")
+    if "SCIM.ITABC" not in output("defaults", "read", "com.apple.HIToolbox", "AppleEnabledInputSources"):
+        by_hand("System Settings > Keyboard > Input Sources, add Pinyin")
