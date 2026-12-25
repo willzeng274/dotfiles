@@ -114,6 +114,10 @@ def agent_is_running(name):
     return "state = running" in output("launchctl", "print", f"gui/{os.getuid()}/{name}")
 
 
+def restart_bar():
+    works("launchctl", "kickstart", "-k", f"gui/{os.getuid()}/sh.brew.sketchybar")
+
+
 def delete(path):
     """Delete a file or folder if it exists."""
     if path.is_dir() and not path.is_symlink():

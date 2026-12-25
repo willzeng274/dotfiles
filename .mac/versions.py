@@ -27,6 +27,18 @@ def update(mac):
         if works("which", tool):
             run(*command, cwd=HOME)
     run("brew", "cleanup", "--prune=all")
+    remove_broken_links()
+    # Codex's background service has its own copy of Codex. An older one breaks its connections.
+    if works("codex", "app-server", "daemon", "version"):
+        run("codex", "app-server", "daemon", "update", "--from-cli", "--yes", capture_output=True)
+
+
+def remove_broken_links():
+    """Completions left behind by a removed app make every new terminal print an error."""
+    for folder in ("share/zsh/site-functions", "share/fish/vendor_completions.d", "etc/bash_completion.d"):
+        for link in Path("/opt/homebrew", folder).glob("*"):
+            if link.is_symlink() and not link.exists():
+                link.unlink()
 
 
 def installed():

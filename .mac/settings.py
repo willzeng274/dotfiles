@@ -82,3 +82,12 @@ SETTINGS_THIS_MAC = [
     ("com.apple.controlcenter", "Bluetooth", 2),
     ("com.apple.controlcenter", "ScreenMirroring", 16),
 ]
+
+# The only apps in the Dock, in this order.
+DOCK_APPS = [
+    "/Applications/Rex.app",
+    "/Applications/Google Chrome.app",
+    "/System/Applications/Messages.app",
+    "/System/Applications/System Settings.app",
+    "/Applications/kitty.app",
+]
