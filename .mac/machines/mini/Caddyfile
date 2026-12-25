@@ -1,0 +1,29 @@
+# Everything at https://mini.wzeng.dev lands here. Nothing on the mini is public
+# unless it has a route below. To add one, copy the example, pick a path and a local
+# port, then run: caddy reload --config ~/.mac/machines/mini/Caddyfile
+{
+	admin 127.0.0.1:8781
+	auto_https off
+}
+
+http://:8780 {
+	bind 127.0.0.1
+
+	handle /health {
+		respond "ok" 200
+	}
+
+	# Files the discord agent shares. Each link has a random token and expires after 7 days.
+	handle /d/* {
+		reverse_proxy 127.0.0.1:8094
+	}
+
+	# Example: https://mini.wzeng.dev/app/... -> http://127.0.0.1:3000/...
+	# handle_path /app/* {
+	# 	reverse_proxy 127.0.0.1:3000
+	# }
+
+	handle {
+		respond "not found" 404
+	}
+}

@@ -1,0 +1,7 @@
+protocol: http2
+tunnel: 838de56a-1ef4-4b67-a01a-6ae859f3db2f
+credentials-file: /Users/user/.cloudflared/838de56a-1ef4-4b67-a01a-6ae859f3db2f.json
+ingress:
+  - hostname: mini.wzeng.dev
+    service: http://127.0.0.1:8780
+  - service: http_status:404

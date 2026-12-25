@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Set up, check and update this Mac.
+
+  mac list            the steps
+  mac up [step]       run every step, or one
+  mac down <step>     undo one step
+  mac check [step]    compare this Mac with the repo, changes nothing
+  mac update          upgrade everything and record the versions
+  mac record          only record the versions
+  mac drift           software whose version differs between Macs
+
+The first time, say which Mac it is: MAC=mini ~/.mac/mac up
+"""
+import os
+import sys
+import subprocess
+
+sys.dont_write_bytecode = True
+
+import helpers
+import versions
+from macs import MACS
+from steps import power, homebrew, packages, configs, settings, builds, services, tunnel, autocomplete, login
+
+STEPS = {
+    "power": power,
+    "homebrew": homebrew,
+    "packages": packages,
+    "configs": configs,
+    "settings": settings,
+    "builds": builds,
+    "services": services,
+    "tunnel": tunnel,
+    "autocomplete": autocomplete,
+    "login": login,
+}
+
+
+def this_mac():
+    """Which Mac this is. Remembered in ~/.mac/name."""
+    file = helpers.HERE / "name"
+    name = os.environ.get("MAC") or (file.read_text().strip() if file.exists() else "")
+    if name not in MACS:
+        sys.exit(f"Say which Mac this is: MAC={'|'.join(MACS)} ~/.mac/mac up")
+    file.write_text(name)
+    return MACS[name]
+
+
+def run_steps(action, only=None):
+    """Run up, down or check for one step or all of them."""
+    mac = this_mac()
+    if only and only not in STEPS:
+        sys.exit(f"No step called {only}. Steps: {', '.join(STEPS)}")
+
+    for name in [only] if only else STEPS:
+        if name in mac.skip_steps:
+            continue
+        print(f"\n{name}")
+        getattr(STEPS[name], action)(mac)
+
+    if action == "check":
+        print(f"\n{len(helpers.problems)} missing" if helpers.problems else "\nAll good.")
+        sys.exit(1 if helpers.problems else 0)
+
+
+def main():
+    command, step = (sys.argv[1:] + [None, None])[:2]
+
+    if command == "list":
+        for name, module in STEPS.items():
+            print(f"{name:13} {module.__doc__.splitlines()[0]}")
+    elif command in ("up", "check"):
+        run_steps(command, step)
+    elif command == "down" and step:
+        run_steps("down", step)
+    elif command == "update":
+        versions.update(this_mac())
+        versions.record(this_mac())
+    elif command == "record":
+        versions.record(this_mac())
+    elif command == "drift":
+        versions.drift()
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"\nStopped: {' '.join(error.cmd)} failed. Fix it and run the same command again.")
+    except KeyboardInterrupt:
+        sys.exit("\nStopped.")
