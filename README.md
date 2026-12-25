@@ -90,6 +90,15 @@ Click Allow on each. macOS asks once per Mac.
 
 "Can run in the background" is only a notice.
 
+## What runs on the mini
+
+One Cloudflare tunnel serves all of these. Routes are in [cloudflared.yml](.mac/machines/mini/cloudflared.yml).
+
+| URL | What it is |
+| --- | --- |
+
+The discord agent runs there too. It only connects out, so it has no URL of its own.
+
 ## Keeping the Macs in sync
 
 - Configs are the same on every Mac. `git pull` in `~` updates them, `git status` shows local edits.
