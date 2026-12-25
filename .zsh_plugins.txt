@@ -1,6 +1,5 @@
 zsh-users/zsh-syntax-highlighting
-zsh-users/zsh-autosuggestions kind:defer
 zsh-users/zsh-completions kind:defer
 romkatv/powerlevel10k
 Aloxaf/fzf-tab
-atuinsh/atuin kind:defer
+willzeng274/zsh-ai-autosuggestions kind:defer

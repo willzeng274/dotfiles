@@ -10,41 +10,31 @@ source "$CONFIG_DIR/plugins/aerospace_helpers.sh"
 CACHE_DIR="/tmp/sketchybar-aerospace"
 mkdir -p "$CACHE_DIR"
 
-# SketchyBar can dispatch several subscribed events at once. Only one controller
-# may query AeroSpace; overlapping invocations can otherwise pile up indefinitely.
-CONTROLLER_LOCK_DIR="$CACHE_DIR/controller.lock"
+# Serialize refreshes. Events arriving during a refresh request one more pass.
+# Unlock before rechecking the marker so an event at handoff is never lost.
+if [[ "${1:-}" != --refresh ]]; then
+    exec /usr/bin/perl -MFcntl=:flock -e '
+        use strict;
+        use warnings;
+        my ($dir, $script) = @ARGV;
+        sub mark { open(my $f, ">>", $_[0]) or die $!; close $f; }
+        mark("$dir/switch") if ($ENV{SENDER} // "") eq "aerospace_workspace_change";
+        my $pending = "$dir/pending";
+        mark($pending);
+        open(my $lock, ">>", "$dir/refresh.lock") or die $!;
+        while (flock($lock, LOCK_EX | LOCK_NB)) {
+            if (unlink($pending)) {
+                local $ENV{SENDER} = unlink("$dir/switch") ? "aerospace_workspace_change" : "refresh";
+                system("/bin/bash", $script, "--refresh");
+            }
+            flock($lock, LOCK_UN) or die $!;
+            last unless -e $pending;
+        }
+    ' "$CACHE_DIR" "$0"
+fi
 
-acquire_controller_lock() {
-    if mkdir "$CONTROLLER_LOCK_DIR" 2>/dev/null; then
-        printf '%s\n' "$$" > "$CONTROLLER_LOCK_DIR/pid"
-        return 0
-    fi
-
-    local owner_pid=""
-    if [[ -r "$CONTROLLER_LOCK_DIR/pid" ]]; then
-        read -r owner_pid < "$CONTROLLER_LOCK_DIR/pid"
-    fi
-
-    if [[ "$owner_pid" =~ ^[0-9]+$ ]] && kill -0 "$owner_pid" 2>/dev/null; then
-        return 1
-    fi
-
-    # Recover a lock left behind by a force-killed controller.
-    rm -f "$CONTROLLER_LOCK_DIR/pid"
-    rmdir "$CONTROLLER_LOCK_DIR" 2>/dev/null || return 1
-    mkdir "$CONTROLLER_LOCK_DIR" 2>/dev/null || return 1
-    printf '%s\n' "$$" > "$CONTROLLER_LOCK_DIR/pid"
-}
-
-release_controller_lock() {
-    rm -f "$CACHE_DIR/workspaces.$$" "$CACHE_DIR/windows.$$"
-    rm -f "$CONTROLLER_LOCK_DIR/pid"
-    rmdir "$CONTROLLER_LOCK_DIR" 2>/dev/null || true
-}
-
-acquire_controller_lock || exit 0
-trap release_controller_lock EXIT
-trap 'exit 130' HUP INT TERM
+source "$CONFIG_DIR/plugins/icon_map_fn.sh"
+trap 'rm -f "$CACHE_DIR/workspaces.$$" "$CACHE_DIR/windows.$$"' EXIT
 
 # Fetch complete snapshots before changing SketchyBar. A timeout or IPC error
 # leaves the current bar state intact and the next event can retry.
@@ -98,7 +88,9 @@ done > "$CACHE_DIR/visible"
 
 # Attach each app icon to its workspace.
 while IFS=$'\t' read -r ws app_name; do
-    icon=$("$CONFIG_DIR/plugins/icon_map_fn.sh" "$app_name")
+    [[ -n "$ws" ]] || continue
+    __icon_map "$app_name"
+    icon="$icon_result"
     [[ -n "$icon" ]] || continue
 
     for ((i = 0; i < workspace_count; i++)); do
@@ -125,10 +117,7 @@ for ((i = 0; i < workspace_count; i++)); do
     icons="${icons%  }"
     display="${monitor:-1}"
 
-    # Update display assignment only on monitor change
-    if [[ "$SENDER" == "aerospace_monitor_change" || "$SENDER" == "display_change" ]]; then
-        args+=(--set "space.$sid" display="$display")
-    fi
+    args+=(--set "space.$sid" display="$display")
 
     if [[ "$focused" == "true" ]]; then
         args+=(--set "space.$sid"
