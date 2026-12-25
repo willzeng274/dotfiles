@@ -8,24 +8,31 @@
 !README.md
 !.gitignore
 !.zshrc
+!.zshenv
 !.zsh_plugins.txt
 !.gitconfig
 !.wezterm.lua
 !.clangd
 
 !.config/
-!.gnupg/
 
 !.config/kitty/
 !.config/aerospace/
 !.config/sketchybar/
 !.config/yazi/
 !.config/borders/
-!.gnupg/gpg-agent.conf
-!.gnupg/common.conf
 
 !.config/kitty/**
 !.config/aerospace/**
 !.config/sketchybar/**
 !.config/yazi/**
 !.config/borders/**
+
+# setup scripts
+!.mac/
+!.mac/**
+.mac/machines/m3/zsh_plugins.zsh
+.mac/name
+__pycache__/
+.DS_Store
+*.bak
