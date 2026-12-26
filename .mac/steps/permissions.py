@@ -19,7 +19,7 @@ SSH = "/usr/libexec/sshd-keygen-wrapper"
 ACCESSIBILITY = {
     "AeroSpace": "bobko.aerospace",
     "borders": "dev.wzeng.borders",
-    "Control": "app.crossbar.desktop",
+    "kapc": "dev.wzeng.kapc",
     "Homerow": "com.superultra.Homerow",
     "Raycast": "com.raycast.macos",
     "Shottr": "cc.ffitch.shottr",
@@ -30,7 +30,7 @@ ACCESSIBILITY = {
 }
 SCREEN_RECORDING = {
     "AeroSpace": "bobko.aerospace",
-    "Control": "app.crossbar.desktop",
+    "kapc": "dev.wzeng.kapc",
     "Shottr": "cc.ffitch.shottr",
     "Rex": "com.superlogical.rex",
     "Codex Computer Use": "com.openai.sky.CUAService",

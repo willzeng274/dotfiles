@@ -5,7 +5,7 @@ from pathlib import Path
 from helpers import HERE, HOME, output, run, say, works
 
 FOLDER = HERE / "versions"
-OUR_APPS = ("AeroSpace", "Control", "Rex")
+OUR_APPS = ("AeroSpace", "kapc", "Rex")
 
 
 def update(mac):

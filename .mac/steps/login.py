@@ -3,7 +3,7 @@ from pathlib import Path
 
 from helpers import expect, output, run, say, system_events
 
-APPS = ["AeroSpace", "Control", "Clop", "Homerow", "Raycast", "Shottr", "Notion"]
+APPS = ["AeroSpace", "kapc", "Clop", "Homerow", "Raycast", "Shottr", "Notion"]
 TAILSCALE = "io.tailscale.ipn.macsys"  # manages its own login item and deletes ours
 
 

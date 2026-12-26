@@ -47,7 +47,7 @@ Each one is a file in [.mac/steps](.mac/steps) with `up`, `down` and `check`.
 | `packages` | `.mac/packages`, [Claude Code](https://claude.com/claude-code), [antidote](https://github.com/mattmc3/antidote), [fzf-git](https://github.com/junegunn/fzf-git.sh), node, Rex | Prints the uninstall commands |
 | `configs` | [nvim config](https://github.com/willzeng274/nvim-config), icon font for the bar | Removes the font |
 | `settings` | macOS settings | Puts the old values back |
-| `builds` | Our AeroSpace, borders and Control | Puts the previous build back |
+| `builds` | Our AeroSpace, borders and kapc | Puts the previous build back |
 | `services` | [sketchybar](https://github.com/FelixKratz/SketchyBar) and borders | Stops them |
 | `tunnel` | Cloudflare tunnel, mini only | Stops it |
 | `autocomplete` | [zsh-ai-autosuggestions](https://github.com/willzeng274/zsh-ai-autosuggestions) with a local 2.2 GB model | Stops it, keeps the model |
@@ -87,13 +87,15 @@ Click Allow on each. macOS asks once per Mac.
 | Pop-up | From |
 | --- | --- |
 | Control "System Events" | The `login` step |
-| Accessibility | AeroSpace, borders, Homerow, Raycast, Shottr, Clop, Control |
-| Screen Recording | AeroSpace, Shottr, Rex, Control |
+| Accessibility | AeroSpace, borders, Homerow, Raycast, Shottr, Clop, kapc |
+| Screen Recording | AeroSpace, Shottr, Rex, kapc |
 | Downloaded from the internet | First start of a new app |
-| Local network | Control, Chrome, Spotify |
+| Local network | kapc, Chrome, Spotify |
 | Network extension | Tailscale |
 
 "Can run in the background" is only a notice.
+
+If kapc says that macOS blocks the local network after an update, turn kapc off and on again under Privacy & Security > Local Network.
 
 ## What runs on the mini
 
@@ -123,7 +125,7 @@ The discord agent runs there too. It only connects out, so it has no URL of its 
 | --- | --- |
 | AeroSpace | [willzeng274/AeroSpace](https://github.com/willzeng274/AeroSpace/tree/combined-v0.23) |
 | Borders | [willzeng274/JankyBorders](https://github.com/willzeng274/JankyBorders) |
-| Control | Private |
+| kapc | [willzeng274/kapc](https://github.com/willzeng274/kapc) |
 
 Never install the `aerospace` cask, it replaces our build.
 
