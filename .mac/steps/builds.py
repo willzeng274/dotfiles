@@ -13,6 +13,8 @@ DOWNLOADS = HOME / ".local/share/mac-builds"
 BUILT_ON = os.environ.get("BUILD_HOST", "user@usersM3-Pro.local")
 PREVIOUS = STATE / "builds"                      # one older copy of each app, for `down`
 AEROSPACE_COMMAND = Path("/opt/homebrew/bin/aerospace")
+REGISTER = ("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework"
+            "/Support/lsregister")
 
 
 def up(mac):
@@ -27,6 +29,7 @@ def up(mac):
             delete(PREVIOUS / f"{name}.app")
             shutil.move(app(name), PREVIOUS / f"{name}.app")
         unpack(zip_file, name)
+        use_only_installed(name)
         (PREVIOUS / name).write_text(checksum)
         open_app(name)
         say(f"installed {name} {version}")
@@ -43,6 +46,7 @@ def down(mac):
         if name == "AeroSpace" and (PREVIOUS / "aerospace").exists():
             shutil.move(PREVIOUS / "aerospace", AEROSPACE_COMMAND)
         (PREVIOUS / name).unlink(missing_ok=True)
+        use_only_installed(name)
         open_app(name)
         say(f"put the previous {name} back")
 
@@ -90,6 +94,13 @@ def unpack(zip_file, name):
                 shutil.copy2(AEROSPACE_COMMAND, PREVIOUS / "aerospace")
                 AEROSPACE_COMMAND.unlink()
             run("ditto", command, AEROSPACE_COMMAND)
+
+
+def use_only_installed(name):
+    """Make macOS forget the older copy. It gives permissions such as Local Network to one
+    build of an app, and with several copies around that can be the wrong one."""
+    works(REGISTER, "-u", PREVIOUS / f"{name}.app")
+    works(REGISTER, "-f", app(name))
 
 
 def quit_app(name):
