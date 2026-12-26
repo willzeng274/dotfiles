@@ -9,4 +9,4 @@ options=(
   blacklist="iPhone Mirroring,Simulator,NordLayer"
 )
 
-borders "${options[@]}"
+/Applications/borders.app/Contents/MacOS/borders "${options[@]}"
