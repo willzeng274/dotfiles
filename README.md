@@ -57,6 +57,10 @@ Each one is a file in [.mac/steps](.mac/steps) with `up`, `down` and `check`.
 
 Old values are kept in `~/.local/state/mac-setup`.
 
+## DNS
+
+[main.tf](.mac/cloudflare/main.tf) lists the DNS records for wzeng.dev. It is run by hand on the mini with [OpenTofu](https://opentofu.org), and the first lines say how.
+
 ## Settings
 
 Change them in [settings.py](.mac/settings.py), then run `mac up settings`.
