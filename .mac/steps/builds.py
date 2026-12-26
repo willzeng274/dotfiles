@@ -17,7 +17,7 @@ AEROSPACE_COMMAND = Path("/opt/homebrew/bin/aerospace")
 
 def up(mac):
     PREVIOUS.mkdir(exist_ok=True)
-    for name, version, checksum in pinned(mac):
+    for name, version, checksum in pinned():
         if app(name).exists() and installed(name) == checksum:
             continue
         zip_file = download(name, version, checksum)
@@ -33,7 +33,7 @@ def up(mac):
 
 
 def down(mac):
-    for name, _, _ in pinned(mac):
+    for name, _, _ in pinned():
         old = PREVIOUS / f"{name}.app"
         if not old.exists():
             continue
@@ -48,15 +48,15 @@ def down(mac):
 
 
 def check(mac):
-    for name, version, checksum in pinned(mac):
+    for name, version, checksum in pinned():
         expect(f"{name} {version}", installed(name) == checksum)
         expect(f"{name} signature", works("codesign", "--verify", "--deep", "--strict", app(name)))
 
 
-def pinned(mac):
+def pinned():
     """(name, version, checksum) of each build this Mac should have."""
     lines = [line.split() for line in PINNED.read_text().splitlines() if not line.startswith("#")]
-    return [(name, version, checksum) for name, version, _, checksum in lines if name not in mac.skip_builds]
+    return [(name, version, checksum) for name, version, _, checksum in lines]
 
 
 def app(name):
