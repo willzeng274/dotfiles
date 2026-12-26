@@ -57,6 +57,9 @@ Each one is a file in [.mac/steps](.mac/steps) with `up`, `down` and `check`.
 
 Old values are kept in `~/.local/state/mac-setup`.
 
+## DNS
+
+
 ## Settings
 
 Change them in [settings.py](.mac/settings.py), then run `mac up settings`.
