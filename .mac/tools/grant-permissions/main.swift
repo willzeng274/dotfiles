@@ -34,7 +34,7 @@ let raycast = Target(name: "Raycast", path: "/Applications/Raycast.app")
 let homerow = Target(name: "Homerow", path: "/Applications/Homerow.app")
 let shottr = Target(name: "Shottr", path: "/Applications/Shottr.app")
 let clop = Target(name: "Clop", path: "/Applications/Clop.app")
-let control = Target(name: "Control", path: "/Applications/Control.app")
+let kapc = Target(name: "kapc", path: "/Applications/kapc.app")
 let sketchybar = Target(name: "sketchybar", path: "/opt/homebrew/opt/sketchybar/bin/sketchybar", note: "only for menu bar item mirroring")
 let borders = Target(name: "borders", path: "/Applications/borders.app", note: "draws the window borders")
 let sshd = Target(name: "SSH sessions", path: "/usr/libexec/sshd-keygen-wrapper", note: "lets commands sent over SSH from your other Macs do this")
@@ -44,11 +44,11 @@ let panes: [Pane] = [
     Pane(id: "Privacy_AllFiles", title: "Full Disk Access", service: "kTCCServiceSystemPolicyAllFiles", why: "Terminals and SSH reading protected folders. SSH sessions first: this window reads what is granted through it.",
          targets: [sshd, rex, rexServer, kitty, raycast, codex]),
     Pane(id: "Privacy_Accessibility", title: "Accessibility", service: "kTCCServiceAccessibility", why: "Move windows, read UI, send clicks and keys.",
-         targets: [chrome, aero, borders, raycast, homerow, rex, rexServer, kitty, shottr, clop, control, codex, codexCU, claude, sshd]),
+         targets: [chrome, aero, borders, raycast, homerow, rex, rexServer, kitty, shottr, clop, kapc, codex, codexCU, claude, sshd]),
     Pane(id: "Privacy_ScreenCapture", title: "Screen Recording", service: "kTCCServiceScreenCapture", why: "Screenshots, remote control, computer use.",
-         targets: [shottr, aero, rex, rexServer, kitty, control, codex, codexCU, claude, raycast, homerow, sketchybar]),
+         targets: [shottr, aero, rex, rexServer, kitty, kapc, codex, codexCU, claude, raycast, homerow, sketchybar]),
     Pane(id: "Privacy_ListenEvent", title: "Input Monitoring", service: "kTCCServiceListenEvent", why: "Global hotkeys and keyboard navigation.",
-         targets: [homerow, rex, kitty, control]),
+         targets: [homerow, rex, kitty, kapc]),
     Pane(id: "Privacy_DevTools", title: "Developer Tools", service: "kTCCServiceDeveloperTool", why: "Lets terminals run unsigned builds without Gatekeeper checks.",
          targets: [rex, kitty, terminal]),
     Pane(id: "Privacy_AppBundles", title: "App Management", service: "kTCCServiceSystemPolicyAppBundles", why: "Lets agents update and replace apps.",

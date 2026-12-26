@@ -1,4 +1,4 @@
-"""Our own builds of AeroSpace, borders and Control"""
+"""Our own builds of AeroSpace, borders and kapc"""
 import hashlib
 import os
 import shutil
