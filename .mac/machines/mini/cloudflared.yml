@@ -7,6 +7,8 @@ ingress:
   - hostname: ai.wzeng.dev
     path: ^/app/
     service: http://127.0.0.1:8765
+  # Only the AI models of AWZ are public. The rest of it can run commands, and is for Tailscale.
   - hostname: ai.wzeng.dev
-    service: http://127.0.0.1:8764
+    path: ^/(|docs|llms\.txt|robots\.txt|v1/(health|models|me|chat/completions))$
+    service: http://127.0.0.1:7070
   - service: http_status:404
