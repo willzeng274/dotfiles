@@ -15,7 +15,7 @@ SETTINGS = [
     (ALL_APPS, "AppleInterfaceStyle", "Dark"),
     (ALL_APPS, "_HIHideMenuBar", True),                    # sketchybar takes its place
     (ALL_APPS, "AppleMenuBarVisibleInFullscreen", False),
-    (ALL_APPS, "SLSMenuBarUseBlurredAppearance", True),    # solid menu bar, also needs a click by hand
+    (ALL_APPS, "SLSMenuBarUseBlurredAppearance", True),    # also clicked in steps/settings.py, or nothing happens
 
     # Keyboard
     (ALL_APPS, "KeyRepeat", 2),

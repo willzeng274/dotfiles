@@ -2,6 +2,7 @@
 import json
 import plistlib
 import subprocess
+import time
 from pathlib import Path
 
 import screen
@@ -13,6 +14,7 @@ SHORTCUTS_BEFORE = STATE / "shortcuts-before.plist"
 DOCK_BEFORE = STATE / "dock-before.plist"
 SHORTCUTS = "com.apple.symbolichotkeys"
 ACCESSIBILITY = "com.apple.universalaccess"
+MENU_BAR_PAGE = "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension"
 
 # Screenshots (28, 29, 30, 184), dictation (164) and emoji (176). Shottr takes the screenshots.
 SHORTCUTS_OFF = ["28", "29", "30", "164", "176", "184"]
@@ -129,6 +131,38 @@ def show_now():
     restart_dock_and_finder()
     # The bar only looks for the menu bar when it starts.
     restart_bar()
+    fill_menu_bar()
+
+
+def fill_menu_bar():
+    """Give the menu bar its background, or it is see-through and our bar shines through it.
+
+    The saved setting is not enough. macOS only listens when the switch itself is clicked.
+    """
+    app, switch = "System Settings", None
+    run("open", MENU_BAR_PAGE)
+    for _ in range(20):
+        time.sleep(0.5)
+        switch = beside("Show menu bar background", output("ui", "list", app))
+        if switch:
+            break
+    if not switch:
+        by_hand("System Settings > Menu Bar > Show menu bar background, off then on")
+        return
+    for _ in range(2):
+        run("ui", "click", *switch, stdout=subprocess.DEVNULL)
+        time.sleep(1.5)
+    works("osascript", "-e", f'quit app "{app}"')
+    expect("menu bar has a background", same(read("NSGlobalDomain", []).get("SLSMenuBarUseBlurredAppearance"), True))
+
+
+def beside(label, page):
+    """Where the switch is that belongs to a label. It has no name of its own, so it is the one at the same height."""
+    places = [(line, line.rsplit(" @ ", 1)[1].split()[0].split(",")) for line in page.splitlines() if " @ " in line]
+    height = next((int(y) for line, (_, y) in places if label in line), None)
+    if height is None:
+        return None
+    return next(((x, y) for line, (x, y) in places if line.startswith("CheckBox") and abs(int(y) - height) < 10), None)
 
 
 def restart_dock_and_finder():
