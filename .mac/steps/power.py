@@ -1,10 +1,19 @@
 """Never sleep, and start again after a power cut"""
-from helpers import STATE, expect, output, run, say
+from pathlib import Path
+
+from helpers import AGENTS, STATE, expect, output, remove_agent, run, say, start_agent
 
 ALWAYS_ON = {"sleep": 0, "displaysleep": 0, "disksleep": 0, "standby": 0, "powernap": 0, "womp": 1}
 
+# Amphetamine's Power Protect keeps a laptop awake with the lid closed. Amphetamine applies it
+# to a session started by hand, and forgets it for the one it starts itself at login.
+LID_AGENT = "dev.wzeng.awake-with-lid-closed"
+POWER_PROTECT = Path("/etc/sudoers.d/amphetamine_PowerProtect")
+
 
 def up(mac):
+    if POWER_PROTECT.exists():
+        start_agent(LID_AGENT, ["/usr/bin/sudo", "-n", "/usr/bin/pmset", "-a", "disablesleep", 1], keep_running=False)
     if not mac.always_on:
         return say("this Mac is allowed to sleep")
     before = STATE / "power-before.txt"
@@ -17,11 +26,15 @@ def up(mac):
 
 
 def down(mac):
+    remove_agent(LID_AGENT)
     run("sudo", "pmset", "restoredefaults")
     say(f"the values from before are in {STATE / 'power-before.txt'}")
 
 
 def check(mac):
+    if POWER_PROTECT.exists():
+        expect("stays awake with the lid closed", "SleepDisabled\t\t1" in output("pmset", "-g"))
+        expect("does so after a restart too", (AGENTS / f"{LID_AGENT}.plist").exists())
     if not mac.always_on:
         return say("this Mac is allowed to sleep")
     expect("never sleeps", current("sleep") == {"0"})

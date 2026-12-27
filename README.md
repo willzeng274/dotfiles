@@ -42,7 +42,7 @@ Each one is a file in [.mac/steps](.mac/steps) with `up`, `down` and `check`.
 
 | Step | `up` | `down` |
 | --- | --- | --- |
-| `power` | Never sleep, restart after a power cut. Not on the M3. | macOS defaults |
+| `power` | Laptops with Amphetamine stay awake with the lid closed. The always-on Macs never sleep and restart after a power cut. | macOS defaults |
 | `homebrew` | Command Line Tools and [Homebrew](https://brew.sh) | Homebrew's uninstaller, removes every package |
 | `packages` | `.mac/packages`, [Claude Code](https://claude.com/claude-code), [antidote](https://github.com/mattmc3/antidote), [fzf-git](https://github.com/junegunn/fzf-git.sh), node, Rex | Prints the uninstall commands |
 | `configs` | [nvim config](https://github.com/willzeng274/nvim-config), icon font for the bar | Removes the font |

@@ -78,8 +78,8 @@ def system_events(script):
 
 # ---- background services (LaunchAgents) ----
 
-def start_agent(name, command):
-    """Start a command now and at every login, and restart it if it stops."""
+def start_agent(name, command, keep_running=True):
+    """Start a command now and at every login. Restart it if it stops, unless told otherwise."""
     log = str(HOME / f"Library/Logs/{name}.log")
     AGENTS.mkdir(parents=True, exist_ok=True)
     file = AGENTS / f"{name}.plist"
@@ -87,7 +87,7 @@ def start_agent(name, command):
         "Label": name,
         "ProgramArguments": [str(part) for part in command],
         "RunAtLoad": True,
-        "KeepAlive": True,
+        "KeepAlive": keep_running,
         "ProcessType": "Interactive",
         "StandardOutPath": log,
         "StandardErrorPath": log,
