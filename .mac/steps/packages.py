@@ -3,7 +3,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from helpers import HERE, HOME, expect, output, run, say
+from helpers import HERE, HOME, expect, output, run, say, works
 
 REX_UPDATES = "https://blob.superlogical.com/public/rex-app/stable-arm64/appcast.xml"
 CLAUDE = HOME / ".local/bin/claude"
@@ -15,7 +15,13 @@ CLONES = {
 }
 
 
+# Homebrew only runs software from other people's lists after it is told that this is fine.
+TRUSTED = ["felixkratz/formulae/sketchybar"]
+
+
 def up(mac):
+    for name in TRUSTED:
+        works("brew", "trust", "--formula", name)  # older versions of Homebrew do not know this
     for kind, name in missing(mac):
         say(f"installing {name}")
         run("brew", "install", f"--{kind}", name)
