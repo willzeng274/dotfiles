@@ -23,11 +23,14 @@ def up(mac):
         run("sudo", "pmset", "-a", name, value)
     if can_restart_itself():
         run("sudo", "pmset", "-a", "autorestart", 1)
+    if mac.awake_when_closed:
+        run("sudo", "pmset", "-a", "disablesleep", 1)
 
 
 def down(mac):
     remove_agent(LID_AGENT)
     run("sudo", "pmset", "restoredefaults")
+    run("sudo", "pmset", "-a", "disablesleep", 0)
     say(f"the values from before are in {STATE / 'power-before.txt'}")
 
 
@@ -41,7 +44,10 @@ def check(mac):
     expect("display stays on", current("displaysleep") == {"0"})
     if can_restart_itself():
         expect("starts again after a power cut", current("autorestart") == {"1"})
+    if mac.awake_when_closed:
+        expect("stays awake with the lid closed", "SleepDisabled\t\t1" in output("pmset", "-g"))
     if mac.restarts_alone:
+        expect("logs in by itself", output("defaults", "read", "/Library/Preferences/com.apple.loginwindow", "autoLoginUser") != "")
         # With FileVault on, a restart waits until someone types the password.
         expect("FileVault is off", "Off" in output("fdesetup", "status"))
 

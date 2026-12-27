@@ -7,6 +7,7 @@ class Mac:
     name: str
     always_on: bool = True        # never sleeps
     restarts_alone: bool = False  # must come back after a power cut with nobody there
+    awake_when_closed: bool = False  # a MacBook that works as a server
     skip_steps: tuple = ()
     skip_updates: tuple = ()      # Homebrew apps that `mac update` leaves alone
 
@@ -19,5 +20,5 @@ MACS = {
               skip_updates=("tailscale-app", "font-sketchybar-app-font")),
     "mini": Mac("mini", restarts_alone=True),
     # Second computer of the home lab. It has no Apple account, so App Store apps are copied from the M3.
-    "m5p": Mac("m5p", restarts_alone=True, skip_steps=("tunnel",)),
+    "m5p": Mac("m5p", restarts_alone=True, awake_when_closed=True, skip_steps=("tunnel",)),
 }
