@@ -18,4 +18,6 @@ MACS = {
     "m5": Mac("m5", skip_steps=("tunnel", "spotlight"),
               skip_updates=("tailscale-app", "font-sketchybar-app-font")),
     "mini": Mac("mini", restarts_alone=True),
+    # Second computer of the home lab. It has no Apple account, so App Store apps are copied from the M3.
+    "m5p": Mac("m5p", restarts_alone=True, skip_steps=("tunnel",)),
 }

@@ -3,6 +3,7 @@ import plistlib
 from pathlib import Path
 
 from helpers import HERE, HOME, output, run, say, works
+from macs import MACS
 
 FOLDER = HERE / "versions"
 OUR_APPS = ("AeroSpace", "kapc", "Rex")
@@ -70,7 +71,7 @@ def record(mac):
 def drift():
     """Print software that is on more than one Mac with different versions."""
     seen = {}  # name -> {mac: version}
-    for mac in ("m3", "m4", "m5", "mini"):
+    for mac in MACS:
         file = FOLDER / f"{mac}.txt"
         for line in file.read_text().splitlines() if file.exists() else []:
             name, version = line.split(" ", 1)

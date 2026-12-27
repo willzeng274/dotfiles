@@ -15,7 +15,7 @@ My home folder is this repo. `.gitignore` ignores everything except the files li
    git checkout -f main
    ```
 
-3. Run every step. Use `m3`, `m4`, `m5` or `mini`.
+3. Run every step. Use `m3`, `m4`, `m5`, `m5p` or `mini`.
 
    ```sh
    MAC=mini ~/.mac/mac up
@@ -75,6 +75,7 @@ Change them in [settings.py](.mac/settings.py), then run `mac up settings`.
 By hand:
 
 - **Pinyin:** Keyboard > Input Sources
+- **Without an Apple account:** copy App Store apps such as Amphetamine from another Mac, `rsync -a /Applications/Amphetamine.app <mac>:/Applications/`
 - **Raycast:** import an export from another Mac
 - **Homerow, Shottr, Clop:** `defaults export` on one Mac, `defaults import` on the other
 - **Sign in:** Tailscale, 1Password, Chrome, Slack, `gh auth login`
