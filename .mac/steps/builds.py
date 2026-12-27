@@ -1,7 +1,6 @@
 """Our own builds of AeroSpace, borders and kapc"""
 import hashlib
 import os
-import shutil
 import tempfile
 import time
 from pathlib import Path
@@ -11,44 +10,30 @@ from helpers import HERE, HOME, STATE, delete, expect, run, say, works
 PINNED = HERE / "versions/builds.txt"            # written by publish-build
 DOWNLOADS = HOME / ".local/share/mac-builds"
 BUILT_ON = os.environ.get("BUILD_HOST", "user@usersM3-Pro.local")
-PREVIOUS = STATE / "builds"                      # one older copy of each app, for `down`
+HISTORY = STATE / "builds"                       # version and checksum of the last two builds of each app
 AEROSPACE_COMMAND = Path("/opt/homebrew/bin/aerospace")
 REGISTER = ("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework"
             "/Support/lsregister")
 
 
 def up(mac):
-    PREVIOUS.mkdir(exist_ok=True)
+    HISTORY.mkdir(parents=True, exist_ok=True)
     for name, version, checksum in pinned():
         if app(name).exists() and installed(name) == checksum:
             continue
-        zip_file = download(name, version, checksum)
-
-        quit_app(name)
-        if app(name).exists():
-            delete(PREVIOUS / f"{name}.app")
-            shutil.move(app(name), PREVIOUS / f"{name}.app")
-        unpack(zip_file, name)
-        use_only_installed(name)
-        (PREVIOUS / name).write_text(checksum)
-        open_app(name)
+        install(name, version, checksum)
+        write_history(name, [*history(name), (version, checksum)][-2:])
         say(f"installed {name} {version}")
 
 
 def down(mac):
     for name, _, _ in pinned():
-        old = PREVIOUS / f"{name}.app"
-        if not old.exists():
+        if len(history(name)) < 2:
             continue
-        quit_app(name)
-        delete(app(name))
-        shutil.move(old, app(name))
-        if name == "AeroSpace" and (PREVIOUS / "aerospace").exists():
-            shutil.move(PREVIOUS / "aerospace", AEROSPACE_COMMAND)
-        (PREVIOUS / name).unlink(missing_ok=True)
-        use_only_installed(name)
-        open_app(name)
-        say(f"put the previous {name} back")
+        version, checksum = history(name)[0]
+        install(name, version, checksum)
+        write_history(name, [(version, checksum)])
+        say(f"put {name} {version} back")
 
 
 def check(mac):
@@ -67,10 +52,29 @@ def app(name):
     return Path(f"/Applications/{name}.app")
 
 
+def history(name):
+    """(version, checksum) of what was installed here, the newest last."""
+    file = HISTORY / name
+    return [tuple(line.split()) for line in file.read_text().splitlines()] if file.exists() else []
+
+
+def write_history(name, builds):
+    (HISTORY / name).write_text("".join(f"{version} {checksum}\n" for version, checksum in builds))
+
+
 def installed(name):
-    """Checksum of the build that was installed last."""
-    file = PREVIOUS / name
-    return file.read_text().strip() if file.exists() else ""
+    return history(name)[-1][-1] if history(name) else ""
+
+
+def install(name, version, checksum):
+    """There is only ever one copy of the app. macOS gives permissions such as Local Network
+    to one build, and with several copies around that can be the wrong one."""
+    zip_file = download(name, version, checksum)
+    quit_app(name)
+    delete(app(name))
+    unpack(zip_file, name)
+    works(REGISTER, "-f", app(name))
+    open_app(name)
 
 
 def download(name, version, checksum):
@@ -90,17 +94,8 @@ def unpack(zip_file, name):
         run("ditto", Path(folder, f"{name}.app"), app(name))
         command = Path(folder, "aerospace")  # AeroSpace also has a terminal command
         if command.exists():
-            if AEROSPACE_COMMAND.exists():
-                shutil.copy2(AEROSPACE_COMMAND, PREVIOUS / "aerospace")
-                AEROSPACE_COMMAND.unlink()
+            AEROSPACE_COMMAND.unlink(missing_ok=True)
             run("ditto", command, AEROSPACE_COMMAND)
-
-
-def use_only_installed(name):
-    """Make macOS forget the older copy. It gives permissions such as Local Network to one
-    build of an app, and with several copies around that can be the wrong one."""
-    works(REGISTER, "-u", PREVIOUS / f"{name}.app")
-    works(REGISTER, "-f", app(name))
 
 
 def quit_app(name):
