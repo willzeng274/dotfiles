@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 import screen
-from helpers import STATE, by_hand, expect, output, restart_bar, run, works
+from helpers import HERE, STATE, by_hand, expect, output, restart_bar, run, works
 from settings import DOCK_APPS, SETTINGS, SETTINGS_THIS_MAC
 
 BEFORE = STATE / "settings-before.json"      # values from before the first `up`
@@ -15,6 +15,8 @@ DOCK_BEFORE = STATE / "dock-before.plist"
 SHORTCUTS = "com.apple.symbolichotkeys"
 ACCESSIBILITY = "com.apple.universalaccess"
 MENU_BAR_PAGE = "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension"
+
+PINYIN = ["com.apple.inputmethod.SCIM", "com.apple.inputmethod.SCIM.ITABC"]
 
 # Screenshots (28, 29, 30, 184), dictation (164) and emoji (176). Shottr takes the screenshots.
 SHORTCUTS_OFF = ["28", "29", "30", "164", "176", "184"]
@@ -35,7 +37,7 @@ def up(mac):
     if not works("defaults", "write", ACCESSIBILITY, "reduceMotion", "-bool", "true"):
         by_hand("System Settings > Accessibility > Motion > Reduce Motion on")
     show_now()
-    remind()
+    add_pinyin()
 
 
 def down(mac):
@@ -64,7 +66,7 @@ def check(mac):
     expect("Reduce Motion", same(read(ACCESSIBILITY, []).get("reduceMotion"), True))
     expect("menu bar is really hidden, so the bar touches the top", screen.menu_bar_hides())
     expect("dark mode is really on", screen.is_dark())
-    remind()
+    expect("Pinyin keyboard", has_pinyin())
 
 
 # ---- reading and writing one setting ----
@@ -169,6 +171,9 @@ def restart_dock_and_finder():
     works("killall", "Dock", "Finder", "SystemUIServer", "ControlCenter")
 
 
-def remind():
-    if "SCIM.ITABC" not in output("defaults", "read", "com.apple.HIToolbox", "AppleEnabledInputSources"):
-        by_hand("System Settings > Keyboard > Input Sources, add Pinyin")
+def add_pinyin():
+    run("swift", HERE / "tools/input-sources.swift", *PINYIN)
+
+
+def has_pinyin():
+    return PINYIN[-1] in output("defaults", "read", "com.apple.HIToolbox", "AppleEnabledInputSources")

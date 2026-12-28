@@ -63,6 +63,7 @@ Each one is a file in [.mac/steps](.mac/steps) with `up`, `down` and `check`.
 | `settings` | macOS settings | Puts the old values back |
 | `builds` | Our AeroSpace, borders and kapc | Puts the previous build back |
 | `services` | [sketchybar](https://github.com/FelixKratz/SketchyBar) and borders | Stops them |
+| `tools` | `magic`, `space` and `md`, see [My tools](#my-tools) | Removes them |
 | `tunnel` | Cloudflare tunnel, mini only | Stops it |
 | `autocomplete` | [zsh-ai-autosuggestions](https://github.com/willzeng274/zsh-ai-autosuggestions) with a local 2.2 GB model | Stops it, keeps the model |
 | `login` | Apps that open at login | Removes them |
@@ -73,15 +74,12 @@ Each one is a file in [.mac/steps](.mac/steps) with `up`, `down` and `check`.
 
 Old values are kept in `~/.local/state/mac-setup`.
 
-## DNS
-
-
 ## Settings
 
 Change them in [settings.py](.mac/settings.py), then run `mac up settings`.
 
 - **Look:** dark, menu bar hidden, seconds in the clock, Reduce Motion
-- **Keyboard:** fast key repeat, no automatic capitals, full stops, quotes or dashes, Fn switches input source
+- **Keyboard:** fast key repeat, no automatic capitals, full stops, quotes or dashes, Fn switches input source, Canadian and Pinyin
 - **Mouse and trackpad:** natural scrolling off, tap to click, two-button mouse, Force Click off
 - **Dock:** on the right, never shows, spaces keep their order, top right corner opens Notification Centre
 - **Windows:** macOS tiling off
@@ -90,7 +88,6 @@ Change them in [settings.py](.mac/settings.py), then run `mac up settings`.
 
 By hand:
 
-- **Pinyin:** Keyboard > Input Sources
 - **Without an Apple account:** copy App Store apps such as Amphetamine from another Mac, `rsync -a /Applications/Amphetamine.app <mac>:/Applications/`
 - **Apps with a system extension, such as Tailscale:** install them with Homebrew. A copy from another Mac does not bring the extension, and Tailscale then cannot sign in
 - **1Password:** Open Chrome once, then restart 1Password, or its extension does not find the app. Settings > Developer, turn on the command line and MCP clients. In System Settings > General > AutoFill & Passwords, turn off Passwords
@@ -115,15 +112,19 @@ Click Allow on each. macOS asks once per Mac.
 
 If kapc says that macOS blocks the local network after an update, turn kapc off and on again under Privacy & Security > Local Network.
 
+## My tools
+
+| Command | What it does |
+| --- | --- |
+| [`magic`](https://github.com/willzeng274/magic) | Moves the Magic Keyboard, Mouse and Trackpad between the Macs. `magic m5` sends all of them |
+| [`space`](https://github.com/willzeng274/space) | Folders of repos and worktrees for coding agents, with their old conversations, in one terminal app |
+| [`md`](https://github.com/willzeng274/md) | Reads Markdown in the terminal, with tables and Mermaid diagrams |
+
+`mac up tools` builds the newest version of all three from GitHub.
+
 ## What runs on the mini
 
-One Cloudflare tunnel serves all of these. Routes are in [cloudflared.yml](.mac/machines/mini/cloudflared.yml).
-
-| URL | What it is |
-| --- | --- |
-| https://awz.run and `*.awz.run` | My own small cloud, for apps, files and data |
-
-The discord agent runs there too. It only connects out, so it has no URL of its own.
+[AWZ](https://awz.run), my own small cloud. Apps, files, data and AI models are at `*.awz.run`, through one Cloudflare tunnel.
 
 ## Keeping the Macs in sync
 

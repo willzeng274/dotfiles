@@ -1,14 +1,14 @@
 """Cloudflare tunnel, so chosen local ports have a public URL
 
-cloudflared connects out to Cloudflare, so no port is open to the internet.
-machines/mini/Caddyfile decides which paths are public.
+cloudflared connects out to Cloudflare, so no port is open to the internet. Its routes are private,
+so they are in ~/.config/tunnel on the mini and not in this repo.
 """
 import re
 
-from helpers import HERE, HOME, expect, remove_agent, run, start_agent, website_answers
+from helpers import HOME, expect, remove_agent, run, start_agent, website_answers
 
-TUNNEL = HERE / "machines/mini/cloudflared.yml"
-ROUTES = HERE / "machines/mini/Caddyfile"
+TUNNEL = HOME / ".config/tunnel/cloudflared.yml"
+ROUTES = HOME / ".config/tunnel/Caddyfile"
 
 
 def up(mac):
@@ -29,4 +29,4 @@ def down(mac):
 
 def check(mac):
     expect("proxy answers", website_answers("http://127.0.0.1:8780/health"))
-    expect("https://awz.run", website_answers("https://awz.run", 10))
+    expect("https://awz.run answers", website_answers("https://awz.run", 10))
