@@ -2,6 +2,20 @@
 
 My home folder is this repo. `.gitignore` ignores everything except the files listed in it. The setup scripts are plain Python in [`~/.mac`](.mac), one file per step.
 
+## The Macs
+
+Five of them, with 79 CPU cores, 130 GPU cores, 204 GB of memory and 6 TB of storage.
+
+| | Mac | Chip | CPU | GPU | Memory | Storage | What it does |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `m3` | MacBook Pro | M3 Max | 14 | 30 | 36 GB | 1 TB | The one I sit at. New versions and builds start here |
+| `m4` | MacBook Pro | M4 Max | 14 | 32 | 36 GB | 1 TB | Spare |
+| `m5` | MacBook Pro | M5 Max | 18 | 32 | 36 GB | 2 TB | Laptop |
+| `m5p` | MacBook Pro | M5 Pro | 18 | 20 | 48 GB | 1 TB | Home lab, runs AI models and jobs with the lid closed |
+| `mini` | Mac mini | M5 Pro | 15 | 16 | 48 GB | 1 TB | Home lab, always on, serves everything below |
+
+`mini` and `m5p` are connected with a Thunderbolt cable. All five reach each other over [Tailscale](https://tailscale.com), and [kapc](https://github.com/willzeng274/kapc) shows and controls their screens.
+
 ## New Mac
 
 1. **System Settings > General > Sharing**: turn on Remote Login and Screen Sharing.
@@ -53,6 +67,8 @@ Each one is a file in [.mac/steps](.mac/steps) with `up`, `down` and `check`.
 | `autocomplete` | [zsh-ai-autosuggestions](https://github.com/willzeng274/zsh-ai-autosuggestions) with a local 2.2 GB model | Stops it, keeps the model |
 | `login` | Apps that open at login | Removes them |
 | `permissions` | Builds Grant Permissions.app, where every missing app can be dragged into System Settings, and `ui`, which clicks and types on a Mac over SSH | Removes both |
+| `passwords` | 1Password fills in passwords and passkeys in every app | Turns that off |
+| `chrome` | Extensions for 1Password, Claude and ChatGPT | Stops adding them |
 | `spotlight` | Keeps AI folders out of Spotlight, mini only | Lets Spotlight index them again |
 
 Old values are kept in `~/.local/state/mac-setup`.
@@ -76,6 +92,8 @@ By hand:
 
 - **Pinyin:** Keyboard > Input Sources
 - **Without an Apple account:** copy App Store apps such as Amphetamine from another Mac, `rsync -a /Applications/Amphetamine.app <mac>:/Applications/`
+- **Apps with a system extension, such as Tailscale:** install them with Homebrew. A copy from another Mac does not bring the extension, and Tailscale then cannot sign in
+- **1Password:** Settings > Developer, turn on the command line and MCP clients. In System Settings > General > AutoFill & Passwords, turn off Passwords
 - **Raycast:** import an export from another Mac
 - **Homerow, Shottr, Clop:** `defaults export` on one Mac, `defaults import` on the other
 - **Sign in:** Tailscale, 1Password, Chrome, Slack, `gh auth login`
@@ -103,6 +121,7 @@ One Cloudflare tunnel serves all of these. Routes are in [cloudflared.yml](.mac/
 
 | URL | What it is |
 | --- | --- |
+| https://awz.run and `*.awz.run` | My own small cloud, for apps, files and data |
 
 The discord agent runs there too. It only connects out, so it has no URL of its own.
 
