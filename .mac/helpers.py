@@ -94,7 +94,7 @@ def start_agent(name, command, keep_running=True):
         "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_US.UTF-8"},
     }))
     stop_agent(name)
-    for _ in range(5):  # the old one can take a moment to quit
+    for _ in range(40):  # cloudflared finishes its open requests first, for up to 30 seconds
         if works("launchctl", "bootstrap", f"gui/{os.getuid()}", file):
             return
         time.sleep(1)
