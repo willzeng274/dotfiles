@@ -6,9 +6,10 @@ the missing apps can be dragged into System Settings in one go.
 Once "SSH sessions" has Accessibility, `ui` can click, type and drag on this Mac over SSH.
 """
 import subprocess
+import tempfile
 from pathlib import Path
 
-from helpers import HERE, HOME, by_hand, expect, run
+from helpers import HERE, HOME, by_hand, expect, run, works
 
 APP = Path("/Applications/Grant Permissions.app")
 UI = HOME / ".local/bin/ui"
@@ -57,13 +58,35 @@ def down(mac):
 
 def check(mac):
     result = subprocess.run(
-        ["sqlite3", DATABASE, "select service || ' ' || client from access where auth_value = 2"],
+        ["sqlite3", DATABASE, "select service, client, hex(csreq) from access where auth_value = 2"],
         capture_output=True, text=True)
     if result.returncode != 0:
         by_hand("give this terminal Full Disk Access to check permissions")
         return
-    granted = result.stdout
-    for name, client in ACCESSIBILITY.items():
-        expect(f"{name} has Accessibility", f"kTCCServiceAccessibility {client}" in granted)
-    for name, client in SCREEN_RECORDING.items():
-        expect(f"{name} has Screen Recording", f"kTCCServiceScreenCapture {client}" in granted)
+    granted = {(service, client): signature for service, client, signature in
+               (line.split("|") for line in result.stdout.splitlines())}
+    for title, service, clients in (("Accessibility", "Accessibility", ACCESSIBILITY),
+                                    ("Screen Recording", "ScreenCapture", SCREEN_RECORDING)):
+        for name, client in clients.items():
+            signature = granted.get((f"kTCCService{service}", client))
+            expect(f"{name} has {title}", signature is not None)
+            if signature and is_outdated(name, signature):
+                expect(f"{name} is still signed as it was when it got {title}", False)
+                by_hand(f"tccutil reset {service} {client}, then allow {name} again")
+
+
+def is_outdated(name, signature):
+    """macOS remembers how an app was signed. After it is signed by someone else, the switch
+    in System Settings stays on, and does nothing."""
+    app = Path(f"/Applications/{name}.app")
+    if not app.exists():
+        return False
+    with tempfile.NamedTemporaryFile() as file:
+        file.write(bytes.fromhex(signature))
+        file.flush()
+        return not works("codesign", "--verify", f"-R={requirement(file.name)}", app)
+
+
+def requirement(file):
+    """The rule in this file as text, such as `identifier "dev.wzeng.kapc" and ...`."""
+    return subprocess.run(["csreq", "-r", file, "-t"], capture_output=True, text=True).stdout.strip()
