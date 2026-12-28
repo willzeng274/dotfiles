@@ -1,4 +1,4 @@
 # name version commit sha256, written by publish-build
 borders 1.9.0-orchard 6cd7463 fcee3b907a28439a1fcffa81d56e45419bfd0452d3d9bbe87d49a2d7b8ee015e
 AeroSpace 0.23.0-Beta-orchard.4 34e5865a 03dd1de665baf1e4c62731e6a5e0a884f98efca04260a5881781706398f77d8e
-kapc 0.1.0-5d9342b 5d9342b c26df92ad7f9ec82309fd639a53d37377c1e2db39ccec0a05e50459e5a8dccdb
+kapc 0.1.0-69b472f 69b472f d4bed5c1ed51b39541659658e10322d8c664c9cf26d18975cbdc48fad8ad5d11
