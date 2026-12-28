@@ -17,6 +17,7 @@ brew "ffmpeg"
 brew "python"
 brew "pnpm"
 brew "tmux"
+brew "awscli"
 brew "redis"
 brew "valkey", link: false
 brew "uv"
