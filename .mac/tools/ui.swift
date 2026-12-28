@@ -14,6 +14,14 @@ ui type <text>                    type text
 ui key <key>                      press a key, for example return, escape, cmd+shift+g
 """
 
+// Some apps have items that contain each other, or thousands of them. Without these limits, one look at such an app
+// filled 65 GB of memory in a day.
+let mostItems = 20_000
+let longestText = 500
+let longestLook: TimeInterval = 8
+let longestAnswer: Float = 2  // seconds that one app may take for one question
+let longestRun: UInt32 = 15  // after this the system ends the program, even if it hangs
+
 func attribute(_ element: AXUIElement, _ name: String) -> AnyObject? {
     var value: AnyObject?
     return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success ? value : nil
@@ -33,27 +41,55 @@ func item(_ element: AXUIElement) -> Item {
     var origin = CGPoint.zero, size = CGSize.zero
     if let value = attribute(element, "AXPosition") { AXValueGetValue(value as! AXValue, .cgPoint, &origin) }
     if let value = attribute(element, "AXSize") { AXValueGetValue(value as! AXValue, .cgSize, &size) }
-    let label = ["AXTitle", "AXDescription", "AXIdentifier", "AXPlaceholderValue"].map { text(element, $0) }.filter { !$0.isEmpty }
+    let names = ["AXTitle", "AXDescription", "AXIdentifier", "AXPlaceholderValue"]
+    let label = names.map { String(text(element, $0).prefix(longestText)) }.filter { !$0.isEmpty }
     let value = attribute(element, "AXValue").map { "\($0)" } ?? ""
     return Item(element: element, role: text(element, "AXRole"), label: label.joined(separator: " / "),
                 value: String(value.prefix(120)), frame: CGRect(origin: origin, size: size))
 }
 
-func everything(_ element: AXUIElement, depth: Int = 0) -> [Item] {
-    let children = (attribute(element, "AXChildren") as? [AXUIElement]) ?? []
-    return [item(element)] + (depth > 40 ? [] : children.flatMap { everything($0, depth: depth + 1) })
+/// Two of these are equal when they are the same thing on the screen.
+struct Identity: Hashable {
+    let element: AXUIElement
+    static func == (a: Identity, b: Identity) -> Bool { CFEqual(a.element, b.element) }
+    func hash(into hasher: inout Hasher) { hasher.combine(CFHash(element)) }
+}
+
+/// Everything inside these, from top to bottom, and each thing once.
+func everything(in roots: [AXUIElement]) -> [Item] {
+    let end = Date().addingTimeInterval(longestLook)
+    var waiting = Array(roots.reversed())
+    var seen = Set<Identity>()
+    var items: [Item] = []
+    while let element = waiting.popLast() {
+        guard seen.insert(Identity(element: element)).inserted else { continue }
+        guard items.count < mostItems, Date() < end else {
+            complain("this is only a part, because there is too much on screen")
+            break
+        }
+        items.append(item(element))
+        let children = (attribute(element, "AXChildren") as? [AXUIElement]) ?? []
+        waiting += children.prefix(mostItems).reversed()
+    }
+    return items
 }
 
 func windows(of name: String) -> [Item] {
     guard let app = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == name || $0.bundleIdentifier == name })
     else { fail("\(name) is not running") }
+    alarm(longestRun)
+    AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), longestAnswer)
     let root = AXUIElementCreateApplication(app.processIdentifier)
     AXUIElementSetAttributeValue(root, "AXManualAccessibility" as CFString, kCFBooleanTrue)  // Electron apps
-    return ((attribute(root, "AXWindows") as? [AXUIElement]) ?? []).flatMap { everything($0) }
+    return everything(in: (attribute(root, "AXWindows") as? [AXUIElement]) ?? [])
+}
+
+func complain(_ message: String) {
+    FileHandle.standardError.write((message + "\n").data(using: .utf8)!)
 }
 
 func fail(_ message: String) -> Never {
-    FileHandle.standardError.write((message + "\n").data(using: .utf8)!)
+    complain(message)
     exit(1)
 }
 
