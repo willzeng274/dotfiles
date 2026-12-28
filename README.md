@@ -93,7 +93,7 @@ By hand:
 - **Pinyin:** Keyboard > Input Sources
 - **Without an Apple account:** copy App Store apps such as Amphetamine from another Mac, `rsync -a /Applications/Amphetamine.app <mac>:/Applications/`
 - **Apps with a system extension, such as Tailscale:** install them with Homebrew. A copy from another Mac does not bring the extension, and Tailscale then cannot sign in
-- **1Password:** Settings > Developer, turn on the command line and MCP clients. In System Settings > General > AutoFill & Passwords, turn off Passwords
+- **1Password:** Open Chrome once, then restart 1Password, or its extension does not find the app. Settings > Developer, turn on the command line and MCP clients. In System Settings > General > AutoFill & Passwords, turn off Passwords
 - **Raycast:** import an export from another Mac
 - **Homerow, Shottr, Clop:** `defaults export` on one Mac, `defaults import` on the other
 - **Sign in:** Tailscale, 1Password, Chrome, Slack, `gh auth login`
