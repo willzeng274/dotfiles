@@ -1,6 +1,8 @@
 #!/bin/bash
 
-IP="$(ipconfig getsummary en0 | grep -o "yiaddr = .*" | sed 's/^yiaddr = //')"
+# Wi-Fi is en0 on a laptop and en1 on a Mac mini.
+WIFI="$(networksetup -listallhardwareports | awk '/^Hardware Port: Wi-Fi/ { getline; print $2 }')"
+IP="$(ipconfig getsummary "$WIFI" | grep -o "yiaddr = .*" | sed 's/^yiaddr = //')"
 
 ICON=􀙈
 HIGHLIGHT=on
@@ -9,4 +11,4 @@ if [ -n "$IP" ]; then
     HIGHLIGHT=off
 fi
 
-sketchybar --set $NAME icon=$ICON
+sketchybar --set "$NAME" icon="$ICON"
