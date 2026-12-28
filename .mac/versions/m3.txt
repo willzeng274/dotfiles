@@ -1,6 +1,6 @@
 app/AeroSpace 0.23.0-Beta
-app/Control 1.0.0
 app/Rex 1.0.2
+app/kapc 0.1.0
 cask/1password-cli 2.44.0
 cask/alt-tab 7.23.0
 cask/codex 0.180.0
@@ -44,6 +44,7 @@ formula/bat 0.27.0
 formula/bdw-gc 8.2.12
 formula/binwalk 3.1.0
 formula/bitwuzla 0.11.1
+formula/blake3 1.8.9
 formula/blueutil 2.14.0
 formula/boost 1.92.0_1
 formula/borders 1.9.0
@@ -59,6 +60,7 @@ formula/cargo-binstall 1.31.0
 formula/catimg 2.8.0
 formula/cava 1.0.0
 formula/cbonsai 1.4.2
+formula/ccache 4.14.4
 formula/certifi 2026.11.20
 formula/cffi 2.1.1_1
 formula/clang-format 23.1.8
@@ -125,6 +127,7 @@ formula/harfbuzz 15.2.0
 formula/haskell-language-server 2.15.0.0_2
 formula/hdrhistogram_c 0.12.1
 formula/hicolor-icon-theme 0.18
+formula/hiredis 1.5.1
 formula/hollywood 1.0.4
 formula/howdoi 2.0.20_23
 formula/htop 3.5.3
@@ -286,6 +289,7 @@ formula/pkgconf 3.0.11
 formula/poetry 2.5.3
 formula/ponysay 3.0.3_7
 formula/poppler 26.12.0
+formula/popt 1.19
 formula/portaudio 19.7.0
 formula/postgresql@14 14.18
 formula/potrace 1.16
@@ -295,7 +299,7 @@ formula/putty 0.85
 formula/pycparser 3.12
 formula/python-setuptools 84.2.1
 formula/python-tk@3.13 3.13.18
-formula/python@3.13 3.13.18
+formula/python@3.13 3.13.5
 formula/python@3.15 3.15.3
 formula/qrencode 4.1.1_1
 formula/qt 6.12.1
@@ -343,6 +347,7 @@ formula/redis 8.12.2
 formula/resvg 0.51.0
 formula/rig 1.11
 formula/ripgrep 16.0.0
+formula/rsync 3.5.2
 formula/rubberband 4.0.0
 formula/ruby 4.0.10_1
 formula/rust 1.100.1
@@ -397,6 +402,7 @@ formula/x265 4.4
 formula/xcodegen 2.49.1
 formula/xorgproto 2026.1
 formula/xterm 415
+formula/xxhash 0.8.4
 formula/xz 5.8.5
 formula/yaml-cpp 0.9.0
 formula/yazi 26.9.1

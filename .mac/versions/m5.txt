@@ -1,6 +1,6 @@
 app/AeroSpace 0.23.0-Beta
-app/Control 1.0.0
-app/Rex 1.0.1
+app/Rex 1.0.2
+app/kapc 0.1.0
 cask/chatgpt 26.1218.51550
 cask/claude 5.11492.0,ce4f8dd2e25346b37909530556abd6e2e7b00206
 cask/clop 3.8.11
