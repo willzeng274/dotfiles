@@ -108,4 +108,9 @@ def quit_app(name):
 
 def open_app(name):
     if name != "borders":  # the services step starts it
+        # Just after an app was replaced, macOS can refuse to open it for a moment.
+        for _ in range(5):
+            if works("open", app(name)):
+                return
+            time.sleep(1)
         run("open", app(name))
