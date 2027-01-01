@@ -697,6 +697,9 @@ function __icon_map() {
    "Replit")
         icon_result=":replit:"
         ;;
+   "Kap")
+        icon_result=":kap:"
+        ;;
    "Repo Prompt")
         icon_result=":repo_prompt:"
         ;;
